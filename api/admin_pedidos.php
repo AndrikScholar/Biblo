@@ -35,12 +35,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 $e = entrada();
+$id = entero($e['id'] ?? null) ?? 0;
 if (!in_array($e['estado_envio'] ?? '', ['en_preparacion', 'enviado', 'entregado'], true)) {
   fallar('Estado de envío desconocido.');
 }
 $cambio = db()->prepare("UPDATE pedidos SET estado_envio = ? WHERE id = ? AND estado_pago = 'pagado'");
-$cambio->execute([$e['estado_envio'], $e['id'] ?? 0]);
+$cambio->execute([$e['estado_envio'], $id]);
 $existe = db()->prepare("SELECT 1 FROM pedidos WHERE id = ? AND estado_pago = 'pagado'");
-$existe->execute([$e['id'] ?? 0]);
+$existe->execute([$id]);
 if (!$existe->fetch()) fallar('Solo los pedidos pagados tienen envío.', 409);
-responder(['id' => (int) $e['id'], 'estado_envio' => $e['estado_envio']]);
+responder(['id' => $id, 'estado_envio' => $e['estado_envio']]);

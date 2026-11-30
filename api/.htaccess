@@ -1,0 +1,2 @@
+# Apache no muestra la lista de archivos de la API a quien abra la carpeta
+Options -Indexes

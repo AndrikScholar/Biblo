@@ -35,15 +35,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 }
 
 $e = entrada();
+$direccion_id = entero($e['direccion_id'] ?? null);
 $direccion = db()->prepare('SELECT id FROM direcciones WHERE id = ? AND usuario_id = ?');
-$direccion->execute([$e['direccion_id'] ?? 0, $uid]);
+$direccion->execute([$direccion_id ?? 0, $uid]);
 if (!$direccion->fetch()) fallar('Elige una dirección de envío.');
 
-// mismo libro dos veces en la lista = una sola línea con la suma
+// Solo cuentan el id y la cantidad de cada libro: el precio, el total o
+// cualquier "descuento" que llegue se ignoran, porque salen de la base de
+// datos. Las cantidades son enteros de 1 en adelante; mismo libro dos veces
+// en la lista = una sola línea con la suma.
+if (!is_array($e['libros'] ?? null)) fallar('El carrito está vacío.');
 $pedidas = [];
-foreach ($e['libros'] ?? [] as $l) {
-  $cantidad = (int) ($l['cantidad'] ?? 0);
-  if ($cantidad > 0) $pedidas[$l['id']] = ($pedidas[$l['id']] ?? 0) + $cantidad;
+foreach ($e['libros'] as $l) {
+  if (!is_array($l) || !is_string($l['id'] ?? null)) fallar('El carrito tiene un libro que no se reconoce.');
+  $cantidad = entero($l['cantidad'] ?? null);
+  if ($cantidad === null) fallar('Cada libro del carrito necesita una cantidad de 1 o más.');
+  $pedidas[$l['id']] = ($pedidas[$l['id']] ?? 0) + $cantidad;
 }
 if (!$pedidas) fallar('El carrito está vacío.');
 
@@ -67,7 +74,7 @@ foreach ($pedidas as $id => $cantidad) {
 $pdo = db();
 $pdo->beginTransaction();
 $pdo->prepare('INSERT INTO pedidos (usuario_id, direccion_id, total) VALUES (?, ?, ?)')
-  ->execute([$uid, $e['direccion_id'], round($total, 2)]);
+  ->execute([$uid, $direccion_id, round($total, 2)]);
 $pedido_id = $pdo->lastInsertId();
 // el precio se copia: si luego cambia en el catálogo, el pedido no cambia
 $linea = $pdo->prepare(

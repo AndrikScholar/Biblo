@@ -13,14 +13,14 @@ require 'comun.php';
 $uid = usuario_id();
 $e = entrada();
 
-$numero = preg_replace('/\D/', '', $e['numero'] ?? '');
-$titular = trim($e['titular'] ?? '');
-$cvv = $e['cvv'] ?? '';
+$pedido_id = entero($e['pedido_id'] ?? null) ?? 0;
 
 // errores del formulario: no cuentan como intento de pago
-if ($titular === '') fallar('Escribe el nombre que aparece en la tarjeta.');
+texto($e, 'titular', 80, 'el nombre que aparece en la tarjeta');
+$numero = preg_replace('/\D/', '', texto($e, 'numero', 30, 'el número de tarjeta'));
+$cvv = texto($e, 'cvv', 4, 'el código de seguridad');
 if (!luhn($numero)) fallar('El número de tarjeta no es válido.');
-if (!preg_match('/^(\d{2})\s*\/\s*(\d{2})$/', $e['vencimiento'] ?? '', $v) || $v[1] < 1 || $v[1] > 12) {
+if (!preg_match('/^(\d{2})\s*\/\s*(\d{2})$/', texto($e, 'vencimiento', 7, 'la fecha de vencimiento'), $v) || $v[1] < 1 || $v[1] > 12) {
   fallar('La fecha de vencimiento va como MM/AA.');
 }
 if (!preg_match('/^\d{3,4}$/', $cvv)) fallar('El código de seguridad tiene 3 o 4 dígitos.');
@@ -30,7 +30,7 @@ $pdo = db();
 $pdo->beginTransaction();
 
 $pedido = $pdo->prepare('SELECT estado_pago FROM pedidos WHERE id = ? AND usuario_id = ? FOR UPDATE');
-$pedido->execute([$e['pedido_id'] ?? 0, $uid]);
+$pedido->execute([$pedido_id, $uid]);
 $estado = $pedido->fetchColumn();
 if ($estado === false) {
   $pdo->rollBack();
@@ -53,7 +53,7 @@ $lineas = $pdo->prepare(
    FROM detalle_pedido dp JOIN libros l ON l.id = dp.libro_id
    WHERE dp.pedido_id = ? FOR UPDATE'
 );
-$lineas->execute([$e['pedido_id']]);
+$lineas->execute([$pedido_id]);
 $lineas = $lineas->fetchAll();
 if (!$motivo) {
   foreach ($lineas as $l) {
@@ -65,10 +65,10 @@ if (!$motivo) {
 }
 
 $pdo->prepare('INSERT INTO pagos (pedido_id, resultado, marca, ultimos4, motivo) VALUES (?, ?, ?, ?, ?)')
-  ->execute([$e['pedido_id'], $motivo ? 'rechazado' : 'aprobado', marca($numero), substr($numero, -4), $motivo]);
+  ->execute([$pedido_id, $motivo ? 'rechazado' : 'aprobado', marca($numero), substr($numero, -4), $motivo]);
 
 if ($motivo) {
-  $pdo->prepare("UPDATE pedidos SET estado_pago = 'rechazado' WHERE id = ?")->execute([$e['pedido_id']]);
+  $pdo->prepare("UPDATE pedidos SET estado_pago = 'rechazado' WHERE id = ?")->execute([$pedido_id]);
   $pdo->commit();
   responder(['resultado' => 'rechazado', 'motivo' => $motivo]);
 }
@@ -80,11 +80,11 @@ $pdo->prepare(
   "UPDATE pedidos SET estado_pago = 'pagado', estado_envio = 'en_preparacion',
                       entrega_estimada = CURDATE() + INTERVAL 3 DAY
    WHERE id = ?"
-)->execute([$e['pedido_id']]);
+)->execute([$pedido_id]);
 $pdo->commit();
 
 $entrega = db()->prepare('SELECT entrega_estimada FROM pedidos WHERE id = ?');
-$entrega->execute([$e['pedido_id']]);
+$entrega->execute([$pedido_id]);
 responder(['resultado' => 'aprobado', 'entrega_estimada' => $entrega->fetchColumn()]);
 
 // Algoritmo de Luhn: el dígito de control que llevan todas las tarjetas

@@ -39,6 +39,15 @@ CREATE TABLE usuarios (
   creado_en       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- Intentos fallidos de entrar: tras 5 con un mismo correo en 15 minutos,
+-- ese correo queda bloqueado un rato (ver api/cuenta.php).
+CREATE TABLE intentos_entrada (
+  id         INT UNSIGNED  NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  email      VARCHAR(160)  NOT NULL,
+  creado_en  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (email, creado_en)
+) ENGINE=InnoDB;
+
 CREATE TABLE direcciones (
   id             INT UNSIGNED  NOT NULL AUTO_INCREMENT PRIMARY KEY,
   usuario_id     INT UNSIGNED  NOT NULL,

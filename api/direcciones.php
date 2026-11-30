@@ -12,12 +12,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
   responder($consulta->fetchAll());
 }
 
-$e = array_map(fn ($v) => is_string($v) ? trim($v) : $v, entrada());
-foreach (['destinatario', 'calle', 'num_exterior', 'colonia', 'ciudad', 'estado'] as $campo) {
-  if (($e[$campo] ?? '') === '') fallar('Completa todos los campos obligatorios.');
-}
-if (!preg_match('/^\d{5}$/', $e['codigo_postal'] ?? '')) fallar('El código postal tiene 5 dígitos.');
-$telefono = preg_replace('/\D/', '', $e['telefono'] ?? '');
+$e = entrada();
+$d = [
+  'destinatario' => texto($e, 'destinatario', 120, 'el nombre de quien recibe'),
+  'calle' => texto($e, 'calle', 120, 'la calle'),
+  'num_exterior' => texto($e, 'num_exterior', 10, 'el número exterior'),
+  'num_interior' => texto($e, 'num_interior', 10, 'el número interior', false),
+  'colonia' => texto($e, 'colonia', 80, 'la colonia'),
+  'ciudad' => texto($e, 'ciudad', 80, 'la ciudad'),
+  'estado' => texto($e, 'estado', 40, 'el estado'),
+  'referencias' => texto($e, 'referencias', 200, 'las referencias', false),
+];
+$cp = texto($e, 'codigo_postal', 5, 'el código postal');
+if (!preg_match('/^\d{5}$/', $cp)) fallar('El código postal tiene 5 dígitos.');
+$telefono = preg_replace('/\D/', '', texto($e, 'telefono', 20, 'el teléfono'));
 if (strlen($telefono) !== 10) fallar('El teléfono tiene 10 dígitos.');
 
 $cuantas = db()->prepare('SELECT COUNT(*) FROM direcciones WHERE usuario_id = ?');
@@ -28,9 +36,9 @@ db()->prepare(
                             codigo_postal, ciudad, estado, telefono, referencias, predeterminada)
    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
 )->execute([
-  $uid, $e['destinatario'], $e['calle'], $e['num_exterior'], ($e['num_interior'] ?? '') ?: null,
-  $e['colonia'], $e['codigo_postal'], $e['ciudad'], $e['estado'], $telefono,
-  ($e['referencias'] ?? '') ?: null, $cuantas->fetchColumn() == 0 ? 1 : 0,
+  $uid, $d['destinatario'], $d['calle'], $d['num_exterior'], $d['num_interior'],
+  $d['colonia'], $cp, $d['ciudad'], $d['estado'], $telefono,
+  $d['referencias'], $cuantas->fetchColumn() == 0 ? 1 : 0,
 ]);
 
 $nueva = db()->prepare('SELECT * FROM direcciones WHERE id = ?');
