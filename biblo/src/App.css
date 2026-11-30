@@ -295,10 +295,13 @@ main {
   color: rgba(251, 244, 230, 0.6);
 }
 
+/* Las dos estanterías se reparten el mueble según lo que llevan: van lado a
+   lado si sus libros caben, y si no, la B baja debajo de la A como otra balda.
+   Así no se pisan aunque se añadan libros. */
 .case {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: 18px;
   padding: 18px 18px 0;
   border-radius: 10px 10px 4px 4px;
@@ -318,6 +321,7 @@ main {
 .bay {
   --shelf-h: min(320px, 32vh);
   position: relative;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   background: var(--wood-deep);
@@ -360,6 +364,8 @@ main {
   padding: 0 22px;
 }
 
+/* cada balda llega hasta el borde del mueble; lado a lado, las dos se
+   solapan justo en el hueco entre estanterías y se ven como una sola */
 .bay__plank {
   height: 22px;
   margin: 0 -18px;
@@ -367,14 +373,6 @@ main {
   box-shadow: 0 10px 16px -6px rgba(0, 0, 0, 0.55);
   position: relative;
   z-index: 2;
-}
-
-.bay--a .bay__plank {
-  margin-right: -9px;
-}
-
-.bay--b .bay__plank {
-  margin-left: -9px;
 }
 
 /* ---------- Lomos ---------- */
@@ -1813,17 +1811,6 @@ main {
 
 .bay {
   min-width: 0;
-}
-
-@media (max-width: 1100px) {
-  .case {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bay--a .bay__plank,
-  .bay--b .bay__plank {
-    margin: 0 -18px;
-  }
 }
 
 @media (max-width: 900px) {
