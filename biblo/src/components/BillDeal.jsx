@@ -15,7 +15,7 @@ import { isMuted } from '../sound'
 // Después de SÍ o NO, además del texto de resultado, se abre la ficha
 // del propio Libro de Bill (la misma escena que usan los demás libros,
 // con su atmósfera "maldito").
-const PLACEHOLDER_ID = 'the-book-of-bill'
+const PLACEHOLDER_ID = 'libro-de-bill'
 const placeholderBook = books.find((b) => b.id === PLACEHOLDER_ID)
 
 export default function BillDeal({ onExit, synopsisProps }) {

@@ -8,7 +8,7 @@ import './CthulhuRising.css'
 // (~9 s). El dibujo vive en desertScene.js; aquí, la línea de tiempo, los
 // textos y la interfaz. Al terminar (o al saltarla) se abre la ficha, con el
 // asteroide en el mismo sitio en que acaba la escena.
-const BOOK = books.find((b) => b.id === 'orbita-muerta')
+const BOOK = books.find((b) => b.id === 'el-principito')
 const FADE_MS = 450
 
 export default function DesertToAsteroid({ onExit, synopsisProps }) {

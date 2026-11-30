@@ -31,6 +31,19 @@ import './App.css'
 const VISITED_KEY = 'biblo:visited-books'
 const ACHIEVEMENT_KEY = 'biblo:achievement:trotamundos'
 const CART_KEY = 'biblo:cart'
+// id que tuvieron algunos libros antes de llevar su propio título: el
+// progreso y el carrito guardados con ellos se traducen al cargar
+const OLD_IDS = {
+  'the-book-of-bill': 'libro-de-bill',
+  ragnarok: 'cantar-del-mio-cid',
+  'dunas-de-hierro': 'don-quijote',
+  abisal: 'la-llamada-de-cthulhu',
+  'ceniza-y-corona': 'it',
+  'orbita-muerta': 'el-principito',
+  'jardin-hongos-lentos': 'alicia',
+  'lluvia-nombre-falso': 'harry-potter',
+}
+const currentId = (id) => OLD_IDS[id] ?? id
 // referencia viva al video precargado, para que el navegador no lo descarte
 const preloaded = {}
 
@@ -54,9 +67,9 @@ function saveJSON(key, value) {
 export default function App() {
   const [openBook, setOpenBook] = useState(null)
   const [origin, setOrigin] = useState(null)
-  const [visited, setVisited] = useState(() => new Set(loadJSON(VISITED_KEY, [])))
+  const [visited, setVisited] = useState(() => new Set(loadJSON(VISITED_KEY, []).map(currentId)))
   const [showAchievement, setShowAchievement] = useState(false)
-  const [cart, setCart] = useState(() => loadJSON(CART_KEY, []))
+  const [cart, setCart] = useState(() => loadJSON(CART_KEY, []).map((i) => ({ ...i, id: currentId(i.id) })))
   const [cartOpen, setCartOpen] = useState(false)
   // lomo bajo el cursor (o con el foco); null cuando no hay ninguno
   const [activeId, setActiveId] = useState(null)

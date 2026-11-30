@@ -105,7 +105,7 @@ export const ATMOSPHERES = {
 
 const books = [
   {
-    id: 'the-book-of-bill',
+    id: 'libro-de-bill',
     atmosphere: 'maldito',
     special: 'billDeal',
     edges: 'cipherWheel',
@@ -113,23 +113,21 @@ const books = [
     ambientLabel: 'EL SELLO SE ABRE SOLO, UNA Y OTRA VEZ, SIN IMPORTAR CUÁNTAS VECES LO CIERRES',
   },
   {
-    // id heredado de "El canto de Ragnarök": así no se pierde el progreso guardado
-    id: 'ragnarok',
+    id: 'cantar-del-mio-cid',
     atmosphere: 'cid',
     special: 'cidRest',
     spine: { height: 0.86, width: 84 },
     ambientLabel: 'EL VIENTO PEINA EL CAMPO DE FLORES DONDE EL CAMPEADOR SE DETUVO A RECOBRAR EL ALIENTO',
   },
   {
-    // id heredado de "Las dunas de hierro": así no se pierde el progreso guardado
-    id: 'dunas-de-hierro',
+    id: 'don-quijote',
     atmosphere: 'mancha',
     special: 'quijoteRide',
     spine: { height: 0.92, width: 100 },
     ambientLabel: 'EL VIENTO PEINA EL TRIGO, Y EN LA LOMA LOS MOLINOS AGITAN LOS BRAZOS COMO GIGANTES',
   },
   {
-    id: 'abisal',
+    id: 'la-llamada-de-cthulhu',
     atmosphere: 'presion',
     special: 'cthulhuRising',
     edges: 'tentacles',
@@ -137,8 +135,7 @@ const books = [
     ambientLabel: 'ALGO ANTIGUO SUEÑA BAJO LAS OLAS, Y LAS PÁGINAS SE HUMEDECEN CON CADA LÍNEA',
   },
   {
-    // id heredado de "Ceniza y corona": así no se pierde el progreso guardado
-    id: 'ceniza-y-corona',
+    id: 'it',
     atmosphere: 'globos',
     special: 'redBalloon',
     edges: 'paperBoat',
@@ -148,8 +145,7 @@ const books = [
     ambientLabel: 'UN GLOBO ROJO SUBE DESDE LA ALCANTARILLA, Y NADIE MÁS PARECE VERLO',
   },
   {
-    // id heredado del libro anterior: así no se pierde el progreso guardado
-    id: 'orbita-muerta',
+    id: 'el-principito',
     atmosphere: 'asteroide',
     special: 'desertToAsteroid',
     edges: 'asteroid',
@@ -157,8 +153,7 @@ const books = [
     ambientLabel: 'CUANDO MIRES EL CIELO DE NOCHE, TODAS LAS ESTRELLAS PARECERÁN REÍR',
   },
   {
-    // id heredado de "El jardín de los hongos lentos": así no se pierde el progreso guardado
-    id: 'jardin-hongos-lentos',
+    id: 'alicia',
     atmosphere: 'maravillas',
     special: 'wonderland',
     edges: 'cheshire',
@@ -166,8 +161,7 @@ const books = [
     ambientLabel: 'UNA SONRISA SIN GATO FLOTA ENTRE LAS PÁGINAS, MUCHO DESPUÉS DE QUE EL GATO SE HAYA IDO',
   },
   {
-    // id heredado de "Lluvia sobre el nombre falso": así no se pierde el progreso guardado
-    id: 'lluvia-nombre-falso',
+    id: 'harry-potter',
     atmosphere: 'hogwarts',
     special: 'hogwartsLetter',
     spine: { height: 0.9, width: 92 },

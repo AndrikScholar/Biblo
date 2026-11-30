@@ -9,7 +9,7 @@ import './CthulhuRising.css'
 // entre lluvia y relámpagos (~5.6 s). El dibujo vive en cthulhuScene.js; aquí
 // están la línea de tiempo, el sonido (trueno y lluvia sintetizados con Web
 // Audio) y la interfaz. Al terminar (o al saltarla) se abre la ficha del libro.
-const BOOK = books.find((b) => b.id === 'abisal')
+const BOOK = books.find((b) => b.id === 'la-llamada-de-cthulhu')
 const TOTAL_MS = 5600
 const RISE = [700, 3900]
 const BOLTS = [
