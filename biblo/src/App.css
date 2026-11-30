@@ -1724,6 +1724,15 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
+.order__receipt {
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+
+.drawer__empty .receipt-btn {
+  margin: 20px 0 14px;
+}
+
 .account__admin {
   display: block;
   margin-top: 18px;

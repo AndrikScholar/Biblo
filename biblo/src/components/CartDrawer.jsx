@@ -6,6 +6,7 @@ import AddressForm from './AddressForm'
 import books, { formatPrice } from '../data/books'
 import { addressLine, api, formatDate } from '../api'
 import { MinusIcon, PlusIcon } from './Icons'
+import { downloadReceiptFor } from '../receipt'
 
 // número de tarjeta en grupos de 4 y vencimiento como MM/AA, mientras se escribe
 const groupCard = (e) => {
@@ -29,6 +30,7 @@ export default function CartDrawer({ items, onChange, onClose, user, onUser, onO
   const [order, setOrder] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [receipt, setReceipt] = useState('') // '' | 'busy' | mensaje de error
 
   const lines = items
     .map((item) => ({ ...item, book: books.find((b) => b.id === item.id) }))
@@ -92,6 +94,16 @@ export default function CartDrawer({ items, onChange, onClose, user, onUser, onO
     }
   }
 
+  async function getReceipt() {
+    setReceipt('busy')
+    try {
+      await downloadReceiptFor(order.id, user)
+      setReceipt('')
+    } catch (err) {
+      setReceipt(err.message || 'No se pudo generar el comprobante.')
+    }
+  }
+
   return (
     <Drawer id="drawer-title" title="Tu carrito" closeLabel="Cerrar carrito" onClose={onClose}>
       {step === 'done' ? (
@@ -101,7 +113,23 @@ export default function CartDrawer({ items, onChange, onClose, user, onUser, onO
             Tus volúmenes viajan hacia <strong>{addressLine(order.address)}</strong>. Llegarán hacia el{' '}
             {formatDate(order.entrega_estimada)}.
           </p>
-          <p className="drawer__aside">Puedes seguir el envío en «Tu cuenta». (Es una demostración: Biblo no procesa pagos reales).</p>
+          <button
+            type="button"
+            className="drawer__checkout receipt-btn"
+            disabled={receipt === 'busy'}
+            onClick={getReceipt}
+          >
+            {receipt === 'busy' ? 'Preparando el comprobante…' : 'Descargar comprobante de pago (PDF)'}
+          </button>
+          {receipt && receipt !== 'busy' && (
+            <p className="form__error" role="alert">
+              {receipt}
+            </p>
+          )}
+          <p className="drawer__aside">
+            Puedes seguir el envío y volver a descargar el comprobante en «Tu cuenta». (Es una demostración: Biblo no
+            procesa pagos reales).
+          </p>
         </div>
       ) : step === 'pay' ? (
         <div className="drawer__body">

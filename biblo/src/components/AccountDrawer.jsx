@@ -3,6 +3,7 @@ import Drawer from './Drawer'
 import AuthForm from './AuthForm'
 import { formatPrice } from '../data/books'
 import { addressLine, api, formatDate } from '../api'
+import { downloadReceipt } from '../receipt'
 
 // lo que ve el cliente: el estado del pago y, si ya se pagó, el del envío
 const STATUS = {
@@ -18,11 +19,24 @@ const status = (o) => (o.estado_pago === 'pagado' ? o.estado_envio : o.estado_pa
 export default function AccountDrawer({ user, onUser, onClose }) {
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState('')
+  const [receipt, setReceipt] = useState(null) // id del pedido cuyo PDF se está generando
 
   useEffect(() => {
     if (!user) return
     api('pedidos.php').then(setOrders, (err) => setError(err.message))
   }, [user])
+
+  async function getReceipt(order) {
+    setReceipt(order.id)
+    setError('')
+    try {
+      await downloadReceipt(order, user)
+    } catch {
+      setError('No se pudo generar el comprobante. Inténtalo de nuevo.')
+    } finally {
+      setReceipt(null)
+    }
+  }
 
   async function logout() {
     await api('cuenta.php', { accion: 'salir' }).catch(() => {})
@@ -87,6 +101,16 @@ export default function AccountDrawer({ user, onUser, onClose }) {
                     </p>
                   )}
                   <p className="order__total">{formatPrice(o.total)}</p>
+                  {o.estado_pago === 'pagado' && (
+                    <button
+                      type="button"
+                      className="link-btn order__receipt"
+                      disabled={receipt === o.id}
+                      onClick={() => getReceipt(o)}
+                    >
+                      {receipt === o.id ? 'Preparando el PDF…' : 'Descargar comprobante (PDF)'}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

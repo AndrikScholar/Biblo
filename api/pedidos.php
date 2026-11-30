@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
   $consulta = db()->prepare(
     'SELECT p.id, p.total, p.estado_pago, p.estado_envio, p.creado_en, p.entrega_estimada,
             d.destinatario, d.calle, d.num_exterior, d.num_interior, d.colonia,
-            d.codigo_postal, d.ciudad, d.estado
+            d.codigo_postal, d.ciudad, d.estado, d.telefono, d.referencias
      FROM pedidos p JOIN direcciones d ON d.id = p.direccion_id
      WHERE p.usuario_id = ? ORDER BY p.id DESC'
   );
@@ -18,11 +18,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
   $pedidos = $consulta->fetchAll();
 
   $lineas = db()->prepare(
-    'SELECT dp.libro_id, l.titulo, dp.cantidad, dp.precio_unitario
+    'SELECT dp.libro_id, l.titulo, l.autor, l.signatura, dp.cantidad, dp.precio_unitario
      FROM detalle_pedido dp JOIN libros l ON l.id = dp.libro_id WHERE dp.pedido_id = ?'
   );
   $pago = db()->prepare(
-    'SELECT marca, ultimos4, motivo FROM pagos WHERE pedido_id = ? ORDER BY id DESC LIMIT 1'
+    'SELECT marca, ultimos4, motivo, creado_en FROM pagos WHERE pedido_id = ? ORDER BY id DESC LIMIT 1'
   );
   foreach ($pedidos as &$pedido) {
     $lineas->execute([$pedido['id']]);
